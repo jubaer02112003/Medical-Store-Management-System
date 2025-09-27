@@ -1,0 +1,372 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct User {
+    char username[50];
+    char password[50];
+};
+
+struct Medicine {
+    char id[10];
+    char name[50];
+    int quantity;
+    float price;
+};
+
+struct Sale {
+    char medicineId[10];
+    int quantity;
+    float totalPrice;
+};
+
+struct Supplier {
+    char id[10];
+    char name[50];
+    char contact[50];
+};
+
+struct Purchase {
+    char supplierId[10];
+    char medicineId[10];
+    int quantity;
+    float totalPrice;
+};
+
+struct Cart {
+    char medicineId[10];
+    int quantity;
+    float price;
+};
+
+void adminMenu();
+void salespersonMenu();
+void supplierMenu();
+void customerMenu();
+void addMedicine();
+void viewMedicines();
+void searchMedicine();
+void updateMedicine();
+void deleteMedicine();
+void makeSale();
+void viewSales();
+void generateBill();
+void addSupplier();
+void viewSuppliers();
+void purchaseMedicine();
+void viewPurchases();
+void addToCart();
+void viewCart();
+void checkout();
+
+int main() {
+    int choice;
+    while (1) {
+        printf("\n===== MEDICAL STORE MANAGEMENT SYSTEM =====\n");
+        printf("1. Admin\n");
+        printf("2. Salesperson\n");
+        printf("3. Supplier\n");
+        printf("4. Customer\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+        switch (choice) {
+            case 1: adminMenu(); break;
+            case 2: salespersonMenu(); break;
+            case 3: supplierMenu(); break;
+            case 4: customerMenu(); break;
+            case 5: exit(0);
+            default: printf("Invalid choice! Try again.\n");
+        }
+    }
+    return 0;
+}
+
+void adminMenu() {
+    int choice;
+    while (1) {
+        printf("\n===== ADMIN MENU =====\n");
+        printf("1. Add Medicine\n");
+        printf("2. View Medicines\n");
+        printf("3. Search Medicine\n");
+        printf("4. Update Medicine\n");
+        printf("5. Delete Medicine\n");
+        printf("6. View Sales\n");
+        printf("7. View Suppliers\n");
+        printf("8. View Purchases\n");
+        printf("9. Back\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+        switch (choice) {
+            case 1: addMedicine(); break;
+            case 2: viewMedicines(); break;
+            case 3: searchMedicine(); break;
+            case 4: updateMedicine(); break;
+            case 5: deleteMedicine(); break;
+            case 6: viewSales(); break;
+            case 7: viewSuppliers(); break;
+            case 8: viewPurchases(); break;
+            case 9: return;
+            default: printf("Invalid choice!\n");
+        }
+    }
+}
+
+void salespersonMenu() {
+    int choice;
+    while (1) {
+        printf("\n===== SALESPERSON MENU =====\n");
+        printf("1. Make Sale\n");
+        printf("2. View Sales\n");
+        printf("3. Generate Bill\n");
+        printf("4. Back\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+        switch (choice) {
+            case 1: makeSale(); break;
+            case 2: viewSales(); break;
+            case 3: generateBill(); break;
+            case 4: return;
+            default: printf("Invalid choice!\n");
+        }
+    }
+}
+
+void supplierMenu() {
+    int choice;
+    while (1) {
+        printf("\n===== SUPPLIER MENU =====\n");
+        printf("1. Add Supplier\n");
+        printf("2. View Suppliers\n");
+        printf("3. Purchase Medicine\n");
+        printf("4. View Purchases\n");
+        printf("5. Back\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+        switch (choice) {
+            case 1: addSupplier(); break;
+            case 2: viewSuppliers(); break;
+            case 3: purchaseMedicine(); break;
+            case 4: viewPurchases(); break;
+            case 5: return;
+            default: printf("Invalid choice!\n");
+        }
+    }
+}
+
+void customerMenu() {
+    int choice;
+    while (1) {
+        printf("\n===== CUSTOMER MENU =====\n");
+        printf("1. View Medicines\n");
+        printf("2. Search Medicine\n");
+        printf("3. Add to Cart\n");
+        printf("4. View Cart\n");
+        printf("5. Checkout\n");
+        printf("6. Back\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+        switch (choice) {
+            case 1: viewMedicines(); break;
+            case 2: searchMedicine(); break;
+            case 3: addToCart(); break;
+            case 4: viewCart(); break;
+            case 5: checkout(); break;
+            case 6: return;
+            default: printf("Invalid choice!\n");
+        }
+    }
+}
+
+void addMedicine() {
+    FILE *fp = fopen("medicines.txt", "a");
+    struct Medicine m;
+    printf("Enter ID: "); scanf("%s", m.id);
+    printf("Enter Name: "); scanf("%s", m.name);
+    printf("Enter Quantity: "); scanf("%d", &m.quantity);
+    printf("Enter Price: "); scanf("%f", &m.price);
+    fprintf(fp, "%s %s %d %.2f\n", m.id, m.name, m.quantity, m.price);
+    fclose(fp);
+    printf("Medicine added!\n");
+}
+
+void viewMedicines() {
+    FILE *fp = fopen("medicines.txt", "r");
+    struct Medicine m;
+    printf("\n--- Medicines ---\n");
+    while (fscanf(fp, "%s %s %d %f", m.id, m.name, &m.quantity, &m.price) != EOF) {
+        printf("%s | %s | Qty: %d | Price: %.2f\n", m.id, m.name, m.quantity, m.price);
+    }
+    fclose(fp);
+}
+
+void searchMedicine() {
+    FILE *fp = fopen("medicines.txt", "r");
+    struct Medicine m;
+    char searchId[10];
+    int found = 0;
+    printf("Enter Medicine ID to search: ");
+    scanf("%s", searchId);
+    while (fscanf(fp, "%s %s %d %f", m.id, m.name, &m.quantity, &m.price) != EOF) {
+        if (strcmp(m.id, searchId) == 0) {
+            printf("Found: %s %s %d %.2f\n", m.id, m.name, m.quantity, m.price);
+            found = 1;
+        }
+    }
+    fclose(fp);
+    if (!found) printf("Medicine not found!\n");
+}
+
+void updateMedicine() {
+    FILE *fp = fopen("medicines.txt", "r");
+    FILE *temp = fopen("temp.txt", "w");
+    struct Medicine m;
+    char id[10];
+    int updated = 0;
+    printf("Enter Medicine ID to update: ");
+    scanf("%s", id);
+    while (fscanf(fp, "%s %s %d %f", m.id, m.name, &m.quantity, &m.price) != EOF) {
+        if (strcmp(m.id, id) == 0) {
+            printf("Enter new Quantity: "); scanf("%d", &m.quantity);
+            printf("Enter new Price: "); scanf("%f", &m.price);
+            updated = 1;
+        }
+        fprintf(temp, "%s %s %d %.2f\n", m.id, m.name, m.quantity, m.price);
+    }
+    fclose(fp); fclose(temp);
+    remove("medicines.txt"); rename("temp.txt", "medicines.txt");
+    if (updated) printf("Medicine updated!\n"); else printf("Medicine not found!\n");
+}
+
+void deleteMedicine() {
+    FILE *fp = fopen("medicines.txt", "r");
+    FILE *temp = fopen("temp.txt", "w");
+    struct Medicine m;
+    char id[10];
+    int deleted = 0;
+    printf("Enter Medicine ID to delete: ");
+    scanf("%s", id);
+    while (fscanf(fp, "%s %s %d %f", m.id, m.name, &m.quantity, &m.price) != EOF) {
+        if (strcmp(m.id, id) != 0)
+            fprintf(temp, "%s %s %d %.2f\n", m.id, m.name, m.quantity, m.price);
+        else deleted = 1;
+    }
+    fclose(fp); fclose(temp);
+    remove("medicines.txt"); rename("temp.txt", "medicines.txt");
+    if (deleted) printf("Medicine deleted!\n"); else printf("Medicine not found!\n");
+}
+
+void makeSale() {
+    struct Sale s;
+    printf("Enter Medicine ID: "); scanf("%s", s.medicineId);
+    printf("Enter Quantity: "); scanf("%d", &s.quantity);
+    FILE *fp = fopen("medicines.txt", "r");
+    FILE *temp = fopen("temp.txt", "w");
+    struct Medicine m;
+    int found = 0;
+    while (fscanf(fp, "%s %s %d %f", m.id, m.name, &m.quantity, &m.price) != EOF) {
+        if (strcmp(m.id, s.medicineId) == 0) {
+            if (m.quantity >= s.quantity) {
+                m.quantity -= s.quantity;
+                s.totalPrice = s.quantity * m.price;
+                FILE *sf = fopen("sales.txt", "a");
+                fprintf(sf, "%s %d %.2f\n", s.medicineId, s.quantity, s.totalPrice);
+                fclose(sf);
+                printf("Sale recorded! Total: %.2f\n", s.totalPrice);
+            } else printf("Not enough stock!\n");
+            found = 1;
+        }
+        fprintf(temp, "%s %s %d %.2f\n", m.id, m.name, m.quantity, m.price);
+    }
+    fclose(fp); fclose(temp);
+    remove("medicines.txt"); rename("temp.txt", "medicines.txt");
+    if (!found) printf("Medicine not found!\n");
+}
+
+void viewSales() {
+    FILE *fp = fopen("sales.txt", "r");
+    struct Sale s;
+    printf("\n--- Sales ---\n");
+    while (fscanf(fp, "%s %d %f", s.medicineId, &s.quantity, &s.totalPrice) != EOF) {
+        printf("%s | Qty: %d | Total: %.2f\n", s.medicineId, s.quantity, s.totalPrice);
+    }
+    fclose(fp);
+}
+
+void generateBill() {
+    printf("Generating bill... (feature can be expanded)\n");
+}
+
+void addSupplier() {
+    FILE *fp = fopen("suppliers.txt", "a");
+    struct Supplier s;
+    printf("Enter ID: "); scanf("%s", s.id);
+    printf("Enter Name: "); scanf("%s", s.name);
+    printf("Enter Contact: "); scanf("%s", s.contact);
+    fprintf(fp, "%s %s %s\n", s.id, s.name, s.contact);
+    fclose(fp);
+    printf("Supplier added!\n");
+}
+
+void viewSuppliers() {
+    FILE *fp = fopen("suppliers.txt", "r");
+    struct Supplier s;
+    printf("\n--- Suppliers ---\n");
+    while (fscanf(fp, "%s %s %s", s.id, s.name, s.contact) != EOF) {
+        printf("%s | %s | %s\n", s.id, s.name, s.contact);
+    }
+    fclose(fp);
+}
+
+void purchaseMedicine() {
+    FILE *fp = fopen("purchases.txt", "a");
+    struct Purchase p;
+    printf("Enter Supplier ID: "); scanf("%s", p.supplierId);
+    printf("Enter Medicine ID: "); scanf("%s", p.medicineId);
+    printf("Enter Quantity: "); scanf("%d", &p.quantity);
+    printf("Enter Total Price: "); scanf("%f", &p.totalPrice);
+    fprintf(fp, "%s %s %d %.2f\n", p.supplierId, p.medicineId, p.quantity, p.totalPrice);
+    fclose(fp);
+    printf("Purchase recorded!\n");
+}
+
+void viewPurchases() {
+    FILE *fp = fopen("purchases.txt", "r");
+    struct Purchase p;
+    printf("\n--- Purchases ---\n");
+    while (fscanf(fp, "%s %s %d %f", p.supplierId, p.medicineId, &p.quantity, &p.totalPrice) != EOF) {
+        printf("Supplier %s | Medicine %s | Qty: %d | Total: %.2f\n",
+               p.supplierId, p.medicineId, p.quantity, p.totalPrice);
+    }
+    fclose(fp);
+}
+
+void addToCart() {
+    FILE *fp = fopen("cart.txt", "a");
+    struct Cart c;
+    printf("Enter Medicine ID: "); scanf("%s", c.medicineId);
+    printf("Enter Quantity: "); scanf("%d", &c.quantity);
+    printf("Enter Price: "); scanf("%f", &c.price);
+    fprintf(fp, "%s %d %.2f\n", c.medicineId, c.quantity, c.price);
+    fclose(fp);
+    printf("Added to cart!\n");
+}
+
+void viewCart() {
+    FILE *fp = fopen("cart.txt", "r");
+    struct Cart c;
+    float total = 0;
+    printf("\n--- Cart ---\n");
+    while (fscanf(fp, "%s %d %f", c.medicineId, &c.quantity, &c.price) != EOF) {
+        printf("%s | Qty: %d | Price: %.2f\n", c.medicineId, c.quantity, c.price);
+        total += c.price * c.quantity;
+    }
+    printf("Cart Total: %.2f\n", total);
+    fclose(fp);
+}
+
+void checkout() {
+    printf("Checkout complete! Thank you.\n");
+    remove("cart.txt");
+}
+
